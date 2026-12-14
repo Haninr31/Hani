@@ -79,9 +79,9 @@ th{background:#fff8fb;color:#927b88;font-size:11px;text-transform:uppercase;lett
 <script>
 window.addEventListener("error",e=>{const m=document.getElementById("authMsg");if(m)m.textContent="Terjadi kesalahan saat memuat aplikasi: "+(e.message||"Periksa koneksi internet lalu muat ulang halaman.");});
 const $=id=>document.getElementById(id), rupiah=n=>'Rp'+Number(n||0).toLocaleString('id-ID'), today=new Date();
-const toDisplayDate=v=>{if(!v)return '';const m=String(v).match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);return m?m[3]+'-'+m[2]+'-'+m[1]:String(v)};
-const toISODate=v=>{if(!v)return '';const m=String(v).trim().match(/^(\\d{2})-(\\d{2})-(\\d{4})$/);return m?m[3]+'-'+m[2]+'-'+m[1]:String(v).trim()};
-const validDisplayDate=v=>{const iso=toISODate(v);if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(iso))return false;const d=new Date(iso+'T00:00:00');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===iso};
+const toDisplayDate=v=>{if(!v)return '';const m=String(v).match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?m[3]+'-'+m[2]+'-'+m[1]:String(v)};
+const toISODate=v=>{if(!v)return '';const m=String(v).trim().match(/^(\d{2})-(\d{2})-(\d{4})$/);return m?m[3]+'-'+m[2]+'-'+m[1]:String(v).trim()};
+const validDisplayDate=v=>{const iso=toISODate(v);if(!/^\d{4}-\d{2}-\d{2}$/.test(iso))return false;const d=new Date(iso+'T00:00:00');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===iso};
 const SUPABASE_URL="https://wpilysulllypeweybdxa.supabase.co", SUPABASE_KEY="sb_publishable_ffyNuR0fvmS4jm4ysgJsfg_J2G-gdt_";
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 async function restoreRecoverySession(){
