@@ -49,7 +49,7 @@
 <div class="two"><div class="card"><h2>Tambah Checklist</h2><form id="checkForm"><div class="field"><label>Hal yang perlu disiapkan</label><input id="checkText" required placeholder="Contoh: Booking gedung / tenda"></div><div class="field" style="margin-top:10px"><label>Tanggal target</label><input id="checkDate" type="date"></div><div class="form-actions"><button>Tambah Checklist</button></div></form></div><div class="card"><h2>Progres Persiapan</h2><strong id="checkProgress">0%</strong><div class="progress" style="margin-top:10px"><span id="checkBar" style="width:0%"></span></div><p class="muted" id="checkCount">0 dari 0 selesai</p></div></div>
 <div class="card" style="margin-top:16px"><h2>Daftar Checklist Wedding</h2><div id="checkRows" class="empty">Belum ada checklist.</div></div>
 </section>
-<p class="foot"><span id="footerAppName">Hani Planner</span> · Data tersimpan lokal di browser perangkat ini. Ekspor cadangan secara berkala.</p>
+<p class="foot"><span id="footerAppName">Hani Planner</span> · Data tersimpan otomatis ke akun Supabase setelah kamu masuk. Ekspor cadangan secara berkala.</p>
 </main></div>
 <script>
 const $=id=>document.getElementById(id), rupiah=n=>'Rp'+Number(n||0).toLocaleString('id-ID'), today=new Date();
