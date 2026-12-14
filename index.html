@@ -13,6 +13,30 @@
 <style>
 .authveil{position:fixed;inset:0;background:#fff8fbeF;z-index:20;display:grid;place-items:center;padding:18px}.authbox{width:min(420px,100%);background:#fff;border:1px solid var(--line);border-radius:22px;padding:25px;box-shadow:var(--shadow)}.authbox h2{margin-bottom:6px}.authbox p{color:var(--muted);font-size:13px}.authbox .field{margin-top:12px}.authmsg{font-size:12px;color:var(--deep);min-height:20px}.authhide{display:none!important}
 </style>
+
+<style id="soft-pink-refresh">
+:root{--pink:#d98eaa;--deep:#a95779;--pale:#fff1f6;--cream:#fffafb;--ink:#51434b;--muted:#988792;--line:#f1e2e9;--shadow:0 8px 24px rgba(169,87,121,.07)}
+body{background:radial-gradient(ellipse at 92% 0%,#fff0f5 0,transparent 34%),#fffafb;color:var(--ink);letter-spacing:.01em}
+.sidebar{background:rgba(255,255,255,.92);border-right:1px solid #f4e8ed;box-shadow:5px 0 24px rgba(169,87,121,.025);padding-top:30px}
+.brand{padding:8px 13px 28px}.brand b{font-size:21px;letter-spacing:-.04em;color:#a95779}.brand small{display:block;margin-top:4px;font-size:11px;letter-spacing:.04em}
+.brand .rename-btn{border-radius:999px;margin-top:13px;font-size:11px;padding:7px 12px}
+.nav{gap:5px}.nav button{border-radius:12px;padding:11px 13px;font-size:13px;transition:background .18s,color .18s}.nav button.active{background:#fff0f5;box-shadow:inset 3px 0 #d98eaa;color:#a95779}.nav button:hover{background:#fff5f8}
+.main{padding:34px 36px 28px}.top{margin-bottom:26px}.top h1{font-size:26px;font-weight:750;letter-spacing:-.045em;color:#604653}.top p{font-size:13px}
+.card{border:1px solid #f2e5eb;border-radius:17px;box-shadow:0 5px 20px rgba(123,77,96,.045);padding:20px;transition:box-shadow .2s,border-color .2s}.card:hover{box-shadow:0 8px 25px rgba(123,77,96,.07);border-color:#eed8e2}
+.stat{position:relative;overflow:hidden;padding:19px 20px}.stat:after{content:"";position:absolute;width:58px;height:58px;border-radius:50%;background:#fff2f6;right:-20px;top:-20px}.stat small{font-size:12px;position:relative;z-index:1}.stat strong{font-size:22px;letter-spacing:-.035em;position:relative;z-index:1;color:#a95779}
+h2{font-size:16px;letter-spacing:-.02em;color:#765467;margin-bottom:16px}h3{color:#765467}
+button{border-radius:10px;background:#d98eaa;box-shadow:0 3px 8px rgba(169,87,121,.10);transition:transform .15s,filter .15s}button:hover{transform:translateY(-1px)}button.secondary{box-shadow:none;background:#fff;color:#a95779;border-color:#f0dfe7}button.danger{box-shadow:none}
+.field input,.field select,.field textarea,.toolbar input,.toolbar select{border-radius:10px;border-color:#eee1e7;background:#fffdfd;transition:border-color .15s,box-shadow .15s}.field input:focus,.field select:focus,.field textarea:focus,.toolbar input:focus,.toolbar select:focus{border-color:#d98eaa;box-shadow:0 0 0 3px rgba(217,142,170,.12);outline:0}
+.field label{font-size:11px;letter-spacing:.025em}
+th{background:#fff8fb;color:#927b88;font-size:11px;text-transform:uppercase;letter-spacing:.045em}td{color:#65535e}tbody tr:hover{background:#fffafd}
+.pill{background:#fff0f5;color:#a95779;border:1px solid #f7e3eb;font-size:10px;letter-spacing:.04em}
+.progress,.bar{background:#f8edf1}.progress span,.bar span{background:linear-gradient(90deg,#e9b5c8,#cb789b)}
+.notice{background:#fff6f9;border-color:#f3e3ea;border-radius:12px;color:#866778}
+.foot{font-size:11px;text-align:center;padding-top:8px}
+.authveil{background:rgba(255,248,251,.94);backdrop-filter:blur(8px)}.authbox{border-radius:22px;box-shadow:0 18px 55px rgba(169,87,121,.12);border-color:#f0e1e8;padding:28px}.authbox h2{font-size:22px;color:#a95779}
+@media(max-width:900px){.main{padding:24px}}
+@media(max-width:620px){.sidebar{background:#fff;padding:10px 12px}.brand{padding:4px 7px 9px}.brand b{font-size:18px}.brand small{font-size:10px}.brand .rename-btn{margin-top:7px}.nav button{font-size:12px;padding:9px 11px}.main{padding:17px 14px}.top h1{font-size:23px}.card{border-radius:15px;padding:15px}.stat{padding:14px}.stat strong{font-size:18px}}
+</style>
 </head>
 <body>
 <div class="authveil" id="authVeil"><div class="authbox"><h2>♡ Hani Planner</h2><p>Masuk atau buat akun untuk menyimpan data pribadi secara aman di Supabase.</p><form id="authForm"><div class="field"><label>Email</label><input id="authEmail" type="email" required autocomplete="email" placeholder="email@contoh.com"></div><div class="field"><label>Password</label><input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="Minimal 6 karakter"></div><div class="form-actions"><button type="submit" id="authSubmit">Masuk</button><button type="button" class="secondary" id="signupBtn">Daftar akun</button></div></form><button type="button" class="secondary" id="forgotBtn" style="width:100%;margin-top:12px;border:1px solid #e8a9c2;color:#a84f76;background:#fff4f8">♡ LUPA PASSWORD? RESET DI SINI</button><div class="authmsg" id="authMsg" aria-live="polite"></div><form id="recoveryForm" style="display:none;margin-top:14px;border-top:1px solid var(--line);padding-top:14px"><b style="color:var(--deep)">Buat password baru</b><p style="margin:6px 0 10px">Masukkan password baru setelah membuka tautan dari email.</p><div class="field"><label>Password baru</label><input id="newPassword" type="password" minlength="6" autocomplete="new-password" placeholder="Minimal 6 karakter" required></div><button type="button" id="saveNewPasswordBtn" style="width:100%;margin-top:12px">Simpan password baru</button></form></div></div>
