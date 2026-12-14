@@ -148,7 +148,7 @@ function editRecord(type,id){
  const fields=specs[type];if(!fields)return;
  const title={budgets:'Edit Transaksi Anggaran',goals:'Edit Tujuan Tabungan',wedding:'Edit Kebutuhan Wedding',checks:'Edit Checklist'}[type];
  const value=(key)=>key==='date'?(item.date||(type==='budgets'?((item.month||monthNow)+'-01'):'')):(item[key]??'');
- const controls=fields.map(([key,label,inputType])=>'<div class="field" style="margin-bottom:12px"><label for="edit_'+key+'">'+label+'</label><input id="edit_'+key+'" name="'+key+'" type="'+(key==='date'?'date':inputType)+'" +'value="'+esc(value(key))+'" '+(inputType==='number'?'min="0" step="any"':'')+'></div>').join('');
+ const controls=fields.map(([key,label,inputType])=>'<div class="field" style="margin-bottom:12px"><label for="edit_'+key+'">'+label+'</label><input id="edit_'+key+'" name="'+key+'" type="'+(key==='date'?'date':inputType)+'" value="'+esc(value(key))+'" '+(inputType==='number'?'min="0" step="any"':'')+'></div>').join('');
  const status=(type==='checks'||type==='wedding')?'<label style="display:flex;align-items:center;gap:9px;margin:8px 0 14px"><input type="checkbox" name="done" '+(item.done?'checked':'')+' style="width:auto"> '+(type==='checks'?'Sudah selesai':'Sudah terlaksana')+'</label>':'';
  let modal=document.getElementById('recordEditModal');
  if(!modal){modal=document.createElement('div');modal.id='recordEditModal';document.body.appendChild(modal)}
