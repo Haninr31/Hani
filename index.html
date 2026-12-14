@@ -81,7 +81,7 @@ window.addEventListener("error",e=>{const m=document.getElementById("authMsg");i
 const $=id=>document.getElementById(id), rupiah=n=>'Rp'+Number(n||0).toLocaleString('id-ID'), today=new Date();
 const toDisplayDate=v=>{if(!v)return '';const m=String(v).match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?m[3]+'-'+m[2]+'-'+m[1]:String(v)};
 const toISODate=v=>{if(!v)return '';const raw=String(v).trim();const m=raw.match(/^(\d{2})-(\d{2})-(\d{4})$/);return m?m[3]+'-'+m[2]+'-'+m[1]:raw};
-const validDisplayDate=v=>{const iso=toISODate(v);if(!/^\d{4}-\d{2}-\d{2}$/.test(iso))return false;const d=new Date(iso+'T00:00:00');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===iso};
+const validDisplayDate=v=>{const iso=toISODate(v);const m=iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return false;const y=Number(m[1]),mo=Number(m[2]),day=Number(m[3]);const d=new Date(y,mo-1,day);return d.getFullYear()===y&&d.getMonth()===mo-1&&d.getDate()===day};
 const SUPABASE_URL="https://wpilysulllypeweybdxa.supabase.co", SUPABASE_KEY="sb_publishable_ffyNuR0fvmS4jm4ysgJsfg_J2G-gdt_";
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 async function restoreRecoverySession(){
