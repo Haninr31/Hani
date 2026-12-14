@@ -9,15 +9,20 @@
 @media(max-width:900px){.sidebar{width:205px}.main{margin-left:205px;width:calc(100% - 205px);padding:22px}.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}
 @media(max-width:620px){.app{display:block}.sidebar{position:static;width:100%;height:auto;padding:12px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:4px 8px 10px}.nav{display:flex;overflow:auto;gap:5px}.nav button{white-space:nowrap;padding:9px 11px;font-size:13px}.main{margin:0;width:100%;padding:17px}.top{align-items:flex-start;flex-direction:column}.top h1{font-size:22px}.grid{gap:9px}.card{padding:14px}.stat strong{font-size:19px}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+.authveil{position:fixed;inset:0;background:#fff8fbeF;z-index:20;display:grid;place-items:center;padding:18px}.authbox{width:min(420px,100%);background:#fff;border:1px solid var(--line);border-radius:22px;padding:25px;box-shadow:var(--shadow)}.authbox h2{margin-bottom:6px}.authbox p{color:var(--muted);font-size:13px}.authbox .field{margin-top:12px}.authmsg{font-size:12px;color:var(--deep);min-height:20px}.authhide{display:none!important}
+</style>
 </head>
 <body>
+<div class="authveil" id="authVeil"><div class="authbox"><h2>♡ Hani Planner</h2><p>Masuk atau buat akun untuk menyimpan data pribadi secara aman di Supabase.</p><form id="authForm"><div class="field"><label>Email</label><input id="authEmail" type="email" required autocomplete="email" placeholder="email@contoh.com"></div><div class="field"><label>Password</label><input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="Minimal 6 karakter"></div><div class="form-actions"><button type="submit" id="authSubmit">Masuk</button><button type="button" class="secondary" id="signupBtn">Daftar akun</button></div></form><div class="authmsg" id="authMsg"></div></div></div>
 <div class="app">
 <aside class="sidebar"><div class="brand"><b id="appBrand">♡ Hani Planner</b><small>Personal Finance & Wedding</small><button type="button" class="secondary rename-btn" id="renameAppBtn">Ubah nama aplikasi</button></div>
 <nav class="nav">
 <button class="active" data-page="dashboard">⌂ Dashboard</button><button data-page="budget">▤ Anggaran Bulanan</button><button data-page="savings">♡ Tabungan</button><button data-page="wedding">♧ Wedding Planner</button><button data-page="checklist">✓ Checklist Wedding</button>
 </nav></aside>
 <main class="main">
-<header class="top"><div><h1 id="pageTitle">Dashboard</h1><p id="today"></p></div><div class="actions"><button class="secondary" id="exportBtn">Ekspor CSV</button><button class="secondary" id="importBtn">Impor CSV</button><input type="file" id="importFile" accept=".csv,text/csv" hidden></div></header>
+<header class="top"><div><h1 id="pageTitle">Dashboard</h1><p id="today"></p></div><div class="actions"><button class="secondary" id="logoutBtn">Keluar akun</button><button class="secondary" id="exportBtn">Ekspor CSV</button><button class="secondary" id="importBtn">Impor CSV</button><input type="file" id="importFile" accept=".csv,text/csv" hidden></div></header>
 <section class="page active" id="dashboard">
 <div class="notice">Selamat datang! Catat pemasukan, atur pengeluaran, kumpulkan tabungan, dan pantau persiapan hari bahagiamu di satu tempat. Data tersimpan di browser perangkat ini.</div>
 <div class="grid">
@@ -48,6 +53,9 @@
 </main></div>
 <script>
 const $=id=>document.getElementById(id), rupiah=n=>'Rp'+Number(n||0).toLocaleString('id-ID'), today=new Date();
+const SUPABASE_URL="https://wpilysulllypeweybdxa.supabase.co", SUPABASE_KEY="sb_publishable_ffyNuR0fvmS4jm4ysgJsfg_J2G-gdt_";
+const supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser=null, syncTimer=null;
 const defaultAppName='Hani Planner';
 let appName=localStorage.getItem('haniPlannerAppName')||defaultAppName;
 function applyAppName(){ $('appBrand').textContent='♡ '+appName; $('footerAppName').textContent=appName; document.title=appName; }
@@ -57,7 +65,13 @@ const monthNow=today.toISOString().slice(0,7);
 $('today').textContent=today.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 $('budgetMonth').value=monthNow;$('budgetFilter').value=monthNow;
 let data;try{data=JSON.parse(localStorage.getItem('haniPlannerData'))||{income:{},budgets:[],goals:[],wedding:[],checks:[]}}catch{data={income:{},budgets:[],goals:[],wedding:[],checks:[]}}
-const save=()=>{localStorage.setItem('haniPlannerData',JSON.stringify(data));render()};
+const save=()=>{localStorage.setItem('haniPlannerData',JSON.stringify(data));render();if(currentUser){clearTimeout(syncTimer);syncTimer=setTimeout(syncData,350)}};
+async function syncData(){if(!currentUser)return;const {error}=await supabase.from('planner_data').upsert({user_id:currentUser.id,data,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error){$('authMsg').textContent='Sinkronisasi gagal: '+error.message}else{$('authMsg').textContent='Data tersimpan dan tersinkronisasi.'}}
+async function startAuth(){const {data:sessionData}=await supabase.auth.getSession();if(sessionData.session){currentUser=sessionData.session.user;await loadCloudData();$('authVeil').classList.add('authhide')}else{$('authVeil').classList.remove('authhide')}}
+async function loadCloudData(){const {data:row,error}=await supabase.from('planner_data').select('data').eq('user_id',currentUser.id).maybeSingle();if(error){$('authMsg').textContent='Gagal mengambil data: '+error.message;return}if(row&&row.data){data={...data,...row.data};localStorage.setItem('haniPlannerData',JSON.stringify(data))}else{await syncData()}render()}
+async function signIn(isSignup){const email=$('authEmail').value.trim(),password=$('authPassword').value;if(!email||!password)return;$('authMsg').textContent='Memproses...';const result=isSignup?await supabase.auth.signUp({email,password}):await supabase.auth.signInWithPassword({email,password});if(result.error){$('authMsg').textContent=result.error.message;return}if(isSignup&&!result.data.session){$('authMsg').textContent='Pendaftaran berhasil. Periksa email untuk konfirmasi, lalu masuk.';return}currentUser=result.data.user;if(currentUser){await loadCloudData();$('authVeil').classList.add('authhide')}}
+$('authForm').addEventListener('submit',e=>{e.preventDefault();signIn(false)});$('signupBtn').addEventListener('click',()=>signIn(true));$('logoutBtn').addEventListener('click',async()=>{await supabase.auth.signOut();currentUser=null;$('authVeil').classList.remove('authhide')});
+supabase.auth.onAuthStateChange(async(event,session)=>{if(event==='SIGNED_IN'&&session){currentUser=session.user;await loadCloudData()}if(event==='SIGNED_OUT')currentUser=null;});
 const num=id=>Number($(id).value||0), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(''+b.dataset.page).classList.add('active');$('pageTitle').textContent=b.textContent.replace(/^[⌂▤♡♧✓]\s*/, '')}));
 $('incomeForm').addEventListener('submit',e=>{e.preventDefault();data.income[monthNow]=num('income');save()});
@@ -91,4 +105,5 @@ $('exportBtn').onclick=()=>{const rows=[['jenis','tanggal_bulan','nama_kategori'
 $('importBtn').onclick=()=>$('importFile').click();
 $('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const lines=(await f.text()).replace(/^\ufeff/,'').split(/\r?\n/).slice(1);let count=0;for(const line of lines){if(!line.trim())continue;const c=line.match(/("(?:[^"]|"")*"|[^,]*)(,|$)/g)?.map(s=>s.replace(/,$/,'').replace(/^"|"$/g,'').replace(/""/g,'"'))||[];if(c[0]==='anggaran')data.budgets.push({id:Date.now()+count++,month:c[1],category:c[2],planned:+c[4]||0,actual:+c[5]||0,note:c[6]||''});else if(c[0]==='tabungan')data.goals.push({id:Date.now()+count++,date:c[1],name:c[2],target:+c[4]||0,saved:+c[5]||0,category:c[6]||'Lainnya',monthly:0});else if(c[0]==='wedding')data.wedding.push({id:Date.now()+count++,category:c[1],name:c[2],qty:+c[3]||1,plan:+c[4]||0,actual:+c[5]||0,vendor:c[6]||'',done:c[7]==='selesai'});else if(c[0]==='checklist')data.checks.push({id:Date.now()+count++,date:c[1],text:c[2],done:c[7]==='selesai'});}save();e.target.value='';alert('Impor selesai. Pastikan periksa kembali data yang masuk.')};
 render();
+startAuth();
 </script></body></html>
