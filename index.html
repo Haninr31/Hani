@@ -143,23 +143,32 @@ $('checkForm').addEventListener('submit',e=>{e.preventDefault();data.checks.push
 function remove(type,id){if(confirm('Hapus data ini?')){data[type]=data[type].filter(x=>x.id!==id);save()}}
 function editRecord(type,id){
  const item=(data[type]||[]).find(x=>x.id===id);if(!item)return;
- const ask=(label,value)=>{const v=prompt(label,value??'');return v===null?null:v.trim()};
- const askNum=(label,value)=>{const v=ask(label,value??0);if(v===null)return null;const n=Number(v);if(!Number.isFinite(n)||n<0){alert('Masukkan angka yang valid (minimal 0).');return null}return n};
- if(type==='budgets'){
-  const date=ask('Tanggal transaksi (YYYY-MM-DD)',item.date||((item.month||monthNow)+'-01'));if(date===null)return;if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))){alert('Format tanggal harus YYYY-MM-DD.');return}
-  const category=ask('Kategori',item.category);if(category===null)return;if(!category){alert('Kategori wajib diisi.');return}
-  const planned=askNum('Rencana (Rp)',item.planned);if(planned===null)return;const actual=askNum('Realisasi (Rp)',item.actual);if(actual===null)return;const note=ask('Catatan',item.note||'');if(note===null)return;
-  Object.assign(item,{date,month:date.slice(0,7),category,planned,actual,note});
- }else if(type==='goals'){
-  const name=ask('Nama tujuan tabungan',item.name);if(name===null)return;if(!name){alert('Nama tujuan wajib diisi.');return}
-  const category=ask('Kategori',item.category);if(category===null)return;const target=askNum('Target tabungan (Rp)',item.target);if(target===null)return;const saved=askNum('Jumlah terkumpul (Rp)',item.saved);if(saved===null)return;const monthly=askNum('Setoran per bulan (Rp)',item.monthly);if(monthly===null)return;const date=ask('Tanggal target (YYYY-MM-DD, boleh kosong)',item.date||'');if(date===null)return;if(date&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)){alert('Format tanggal harus YYYY-MM-DD.');return}const note=ask('Catatan',item.note||'');if(note===null)return;Object.assign(item,{name,category,target,saved,monthly,date,note});
- }else if(type==='wedding'){
-  const name=ask('Nama kebutuhan wedding',item.name);if(name===null)return;if(!name){alert('Nama item wajib diisi.');return}const category=ask('Kategori',item.category);if(category===null)return;const qty=askNum('Jumlah / qty',item.qty);if(qty===null||qty<1){alert('Qty minimal 1.');return}const plan=askNum('Harga rencana satuan (Rp)',item.plan);if(plan===null)return;const actual=askNum('Harga aktual satuan (Rp)',item.actual);if(actual===null)return;const vendor=ask('Vendor',item.vendor||'');if(vendor===null)return;Object.assign(item,{name,category,qty,plan,actual,vendor});
- }else if(type==='checks'){
-  const textValue=ask('Nama checklist',item.text);if(textValue===null)return;if(!textValue){alert('Nama checklist wajib diisi.');return}const date=ask('Tanggal target (YYYY-MM-DD, boleh kosong)',item.date||'');if(date===null)return;if(date&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)){alert('Format tanggal harus YYYY-MM-DD.');return}Object.assign(item,{text:textValue,date});
- }
- save();
+ const specs={
+  budgets:[['date','Tanggal transaksi','date'],['category','Kategori','text'],['planned','Rencana (Rp)','number'],['actual','Realisasi (Rp)','number'],['note','Catatan','text']],
+  goals:[['name','Nama tujuan tabungan','text'],['category','Kategori','text'],['target','Target tabungan (Rp)','number'],['saved','Jumlah terkumpul (Rp)','number'],['monthly','Setoran per bulan (Rp)','number'],['date','Tanggal target','date'],['note','Catatan','text']],
+  wedding:[['name','Nama kebutuhan wedding','text'],['category','Kategori','text'],['qty','Jumlah / qty','number'],['plan','Harga rencana satuan (Rp)','number'],['actual','Harga aktual satuan (Rp)','number'],['vendor','Vendor','text']],
+  checks:[['text','Nama checklist','text'],['date','Tanggal target','date']]
+ };
+ const fields=specs[type];if(!fields)return;
+ const title={budgets:'Edit Transaksi Anggaran',goals:'Edit Tujuan Tabungan',wedding:'Edit Kebutuhan Wedding',checks:'Edit Checklist'}[type];
+ const value=(key)=>key==='date'?(item.date||(type==='budgets'?((item.month||monthNow)+'-01'):'')):(item[key]??'');
+ const controls=fields.map(([key,label,inputType])=>'<div class="field" style="margin-bottom:12px"><label for="edit_'+key+'">'+label+'</label><input id="edit_'+key+'" name="'+key+'" type="'+inputType+'" value="'+esc(value(key))+'" '+(inputType==='number'?'min="0" step="any"':'')+' '+(key==='date'?'':'')+'></div>').join('');
+ const status=(type==='checks'||type==='wedding')?'<label style="display:flex;align-items:center;gap:9px;margin:8px 0 14px"><input type="checkbox" name="done" '+(item.done?'checked':'')+' style="width:auto"> '+(type==='checks'?'Sudah selesai':'Sudah terlaksana')+'</label>':'';
+ let modal=document.getElementById('recordEditModal');
+ if(!modal){modal=document.createElement('div');modal.id='recordEditModal';document.body.appendChild(modal)}
+ modal.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(40,20,30,.48);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto';
+ modal.innerHTML='<div style="background:#fffafd;border:1px solid #f0d4df;border-radius:18px;padding:20px;width:min(100%,520px);max-height:90vh;overflow:auto;box-shadow:0 18px 60px #4b233333"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><h3 style="margin:0;color:#8e4565">'+title+'</h3><button type="button" class="secondary" onclick="closeRecordEdit()">✕</button></div><form id="recordEditForm">'+controls+status+'<div style="display:flex;gap:9px;justify-content:flex-end;position:sticky;bottom:-20px;background:#fffafd;padding:12px 0 0"><button type="button" class="secondary" onclick="closeRecordEdit()">Batal</button><button type="submit">Simpan Perubahan</button></div></form></div>';
+ document.getElementById('recordEditForm').onsubmit=(e)=>{
+  e.preventDefault();const form=e.currentTarget,updates={};
+  for(const [key,label,inputType] of fields){const raw=form.elements[key].value.trim();if(inputType==='number'){const n=Number(raw);if(raw===''||!Number.isFinite(n)||n<0){alert(label+' harus diisi dengan angka minimal 0.');return}updates[key]=n}else{if(key!=='note'&&key!=='vendor'&&key!=='date'&&!raw){alert(label+' wajib diisi.');return}if(key==='date'&&raw&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(raw)){alert('Format tanggal harus YYYY-MM-DD.');return}updates[key]=raw}}
+  if(type==='budgets'){if(!updates.date||!Number.isFinite(Date.parse(updates.date))){alert('Tanggal transaksi wajib diisi dengan benar.');return}updates.month=updates.date.slice(0,7)}
+  if(type==='wedding'&&updates.qty<1){alert('Qty minimal 1.');return}
+  if(type==='checks'||type==='wedding')updates.done=!!form.elements.done.checked;
+  Object.assign(item,updates);closeRecordEdit();save();
+ };
 }
+function closeRecordEdit(){const modal=document.getElementById('recordEditModal');if(modal)modal.remove()}
+
 function render(){
 const m=monthNow, budgets=data.budgets.filter(x=>x.month===m), income=Number(data.income[m]||0), incomeActual=Number((data.incomeActual||{})[m]??income);
 $('incomePlan').value=income;$('incomeActual').value=incomeActual;
