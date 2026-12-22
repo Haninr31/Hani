@@ -192,7 +192,7 @@ function closeRecordEdit(){const modal=document.getElementById('recordEditModal'
 function render(){
 const m=$('budgetFilter').value||monthNow, monthOf=x=>(x.month||(x.date||'').slice(0,7)), budgets=data.budgets.filter(x=>monthOf(x)===m), income=Number(data.income[m]||0), incomeActual=Number((data.incomeActual||{})[m]??income);
 $('incomePlan').value=income;$('incomeActual').value=incomeActual;
-const plan=budgets.reduce((a,x)=>a+x.planned,0),actual=budgets.reduce((a,x)=>a+x.actual,0),saved=data.goals.reduce((a,x)=>a+x.saved,0),target=data.goals.reduce((a,x)=>a+x.target,0);
+const plan=budgets.reduce((sum,x)=>sum+Number(x.planned??0),0),actual=budgets.reduce((sum,x)=>sum+Number(x.actual??0),0),saved=data.goals.reduce((a,x)=>a+Number(x.saved??0),0),target=data.goals.reduce((a,x)=>a+Number(x.target??0),0);
 $('dIncome').textContent=rupiah(incomeActual);$('dExpense').textContent=rupiah(actual);$('dBalance').textContent=rupiah(incomeActual-actual);$('dSavings').textContent=rupiah(saved);
 $('bIncome').textContent=rupiah(income);$('bIncomeActual').textContent=rupiah(incomeActual);$('bPlan').textContent=rupiah(plan);$('bActual').textContent=rupiah(actual);$('bRemain').textContent=rupiah(incomeActual-actual);
 $('budgetSummary').innerHTML=budgets.length?budgets.map(x=>'<div class="goal"><div class="row"><b>'+esc(x.category)+'</b><span>'+rupiah(x.actual)+' / '+rupiah(x.planned)+'</span></div><div class="progress"><span style="width:'+Math.min(100,x.planned?x.actual/x.planned*100:0)+'%"></span></div></div>').join(''):'Belum ada anggaran bulan ini.';
