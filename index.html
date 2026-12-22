@@ -83,31 +83,36 @@ const toDisplayDate=v=>{if(!v)return '';const m=String(v).match(/^(\d{4})-(\d{2}
 const toISODate=v=>{if(!v)return '';const raw=String(v).trim();const m=raw.match(/^(\d{2})-(\d{2})-(\d{4})$/);return m?m[3]+'-'+m[2]+'-'+m[1]:raw};
 const validDisplayDate=v=>{const iso=toISODate(v);const m=iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return false;const y=Number(m[1]),mo=Number(m[2]),day=Number(m[3]);const d=new Date(y,mo-1,day);return d.getFullYear()===y&&d.getMonth()===mo-1&&d.getDate()===day};
 const SUPABASE_URL="https://wpilysulllypeweybdxa.supabase.co", SUPABASE_KEY="sb_publishable_ffyNuR0fvmS4jm4ysgJsfg_J2G-gdt_";
-const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:false,flowType:'pkce'}});
 async function restoreRecoverySession(){
-  // Supabase may already have processed the recovery URL automatically.
-  // Reuse the established session instead of exchanging the same one-time code twice.
-  const {data:existingSession,error:sessionError}=await supabaseClient.auth.getSession();
-  if(sessionError)throw sessionError;
-  if(existingSession.session)return existingSession.session;
+  // URL callback handling is manual (detectSessionInUrl:false) to avoid
+  // Supabase auto-detection racing with a second exchange of the one-time code.
+  let {data,error}=await supabaseClient.auth.getSession();
+  if(error)throw error;
+  if(data.session)return data.session;
+
   const url=new URL(location.href);
   const code=url.searchParams.get('code');
   if(code){
-    const {error}=await supabaseClient.auth.exchangeCodeForSession(code);
-    if(error)throw error;
+    const result=await supabaseClient.auth.exchangeCodeForSession(code);
+    if(result.error)throw result.error;
     url.searchParams.delete('code');
     history.replaceState({},document.title,url.pathname+url.search+url.hash);
+    return result.data.session;
   }
-  const hash=new URLSearchParams(location.hash.slice(1));
+
+  const hash=new URLSearchParams(location.hash.startsWith('#')?location.hash.slice(1):location.hash);
   const access_token=hash.get('access_token'),refresh_token=hash.get('refresh_token');
   if(access_token&&refresh_token){
-    const {error}=await supabaseClient.auth.setSession({access_token,refresh_token});
-    if(error)throw error;
+    const result=await supabaseClient.auth.setSession({access_token,refresh_token});
+    if(result.error)throw result.error;
     history.replaceState({},document.title,location.pathname+location.search);
+    return result.data.session;
   }
-  const {data,error}=await supabaseClient.auth.getSession();
-  if(error)throw error;
-  return data.session;
+
+  const latest=await supabaseClient.auth.getSession();
+  if(latest.error)throw latest.error;
+  return latest.data.session;
 }
 
 let currentUser=null, syncTimer=null, currentRole='user';
