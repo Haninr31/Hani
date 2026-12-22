@@ -85,6 +85,11 @@ const validDisplayDate=v=>{const iso=toISODate(v);const m=iso.match(/^(\d{4})-(\
 const SUPABASE_URL="https://wpilysulllypeweybdxa.supabase.co", SUPABASE_KEY="sb_publishable_ffyNuR0fvmS4jm4ysgJsfg_J2G-gdt_";
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 async function restoreRecoverySession(){
+  // Supabase may already have processed the recovery URL automatically.
+  // Reuse the established session instead of exchanging the same one-time code twice.
+  const {data:existingSession,error:sessionError}=await supabaseClient.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(existingSession.session)return existingSession.session;
   const url=new URL(location.href);
   const code=url.searchParams.get('code');
   if(code){
